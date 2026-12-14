@@ -82,7 +82,8 @@ START
 - Trials 1, 2, 3: Red/Yellow/Green/Blue/Cyan = `1100@2000@600@0@1200` while Trigger=1.
 - Trials 4, 5, 6: `1700@0@800@1000@1200` while Trigger=1.
 - Between trials (Trigger=0) LED values are 0. LEDA/LEDB and Knob fields are `NONE`.
-- After trial 6 the frames stop (run ends on its own); `GET mode` returns `mode=NONE`.
+- After trial 6 the frames stop (run ends on its own) and the Teensy prints `DONE`;
+  `GET mode` returns `mode=NONE`.
 
 Note: frames report the stim values for the whole trial; the reference phase is
 not visible in frames (same as Linear/Grid). Check the flicker visually on the rig.
@@ -98,7 +99,7 @@ START
 ```
 **Expected**: trial 1001 (Red=900 only), trials 1-2 (`100@200@300@400@500`), trial 1002 (Red=900).
 
-Start again and send `STOP` mid-run. **Expected**: `OK STOP`, frames stop, values 0.
+Start again and send `STOP` mid-run. **Expected**: `OK STOP`, frames stop, values 0, and no `DONE`.
 
 ---
 

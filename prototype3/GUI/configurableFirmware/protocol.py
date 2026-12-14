@@ -15,6 +15,9 @@ Commands (GUI -> Teensy):
 Custom mode params (SET and GET; GET lists them only in Custom mode):
     nStims <0-50>, stimReps <1-20>, stim<N> "R Y G B C" (five ints 0-4095, N = 1..nStims)
 
+DONE (Teensy -> GUI): printed once when a Linear/Grid/Custom run finishes its
+last trial on its own; never after STOP, never in Solid/Behavioral.
+
 Frame format (every 100 ms while running):
     FRAME@TrialNumber@Red@Yellow@Green@Blue@Cyan@HUE_R@HUE_G@HUE_B@HUE_CT@HUE_L@LEDA@LEDB@Press@Trigger@Knob1@Knob2
     Unused numeric fields are -99. LEDA/LEDB are the assigned LED's name (or "NONE").

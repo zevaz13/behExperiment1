@@ -361,6 +361,15 @@ class ParamForm(QWidget):
         return {k: v for k, v in current.items() if str(v) != str(baseline.get(k, ""))}
 
 
+def done_icon() -> QLabel:
+    """Green dot shown next to a session's status once the firmware reports DONE."""
+    icon = QLabel()
+    icon.setFixedSize(16, 16)
+    icon.setStyleSheet(f"background: {LED_COLORS['GREEN']}; border-radius: 8px;")
+    icon.setVisible(False)
+    return icon
+
+
 def format_led_assignments(settings: dict) -> str:
     """Summarizes every non-NONE background/reference/baseline LED and its phase
     and value, e.g. "bgStim1: GREEN=1000 | ref1: YELLOW=2000". LEDA/LEDB are

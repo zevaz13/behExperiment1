@@ -28,7 +28,7 @@ from pyqtgraph import PlotWidget, mkPen
 
 from config_io import load_config, save_config
 from figure_export import save_plot_widgets
-from param_form import ParamForm, PhaseDiagram, SavingSection, format_led_assignments
+from param_form import ParamForm, PhaseDiagram, SavingSection, done_icon, format_led_assignments
 from protocol import FRAME_FIELDS, parse_frame
 from run_export import build_metadata, save_metadata
 from serial_link import SerialLink
@@ -182,6 +182,7 @@ class LinearSessionPage(QWidget):
         self._params_label = QLabel("")
         self._params_label.setWordWrap(True)
         self._status_label = QLabel("Not started")
+        self._done_icon = done_icon()
         self._rep_label = QLabel("Trial 0 / 0")
         self._progress = QProgressBar()
 
@@ -218,7 +219,10 @@ class LinearSessionPage(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(self._params_label)
         layout.addLayout(btn_row)
-        layout.addWidget(self._status_label)
+        status_row = QHBoxLayout()
+        status_row.addWidget(self._done_icon)
+        status_row.addWidget(self._status_label, stretch=1)
+        layout.addLayout(status_row)
         layout.addWidget(self._rep_label)
         layout.addWidget(self._progress)
         layout.addWidget(self._hue_widget, stretch=1)
@@ -262,6 +266,7 @@ class LinearSessionPage(QWidget):
         self._progress.setValue(0)
         self._rep_label.setText(f"Trial 0 / {self._total_trials}")
         self._status_label.setText("Running...")
+        self._done_icon.setVisible(False)
 
         self._params_label.setText(self._summary(settings))
         self._hue_widget.setVisible(self._hue_enabled)
@@ -351,6 +356,12 @@ class LinearSessionPage(QWidget):
     def _on_line(self, line: str) -> None:
         if line.startswith("ERR "):
             self._status_label.setText(line)
+            return
+        if line == "DONE":
+            self._progress.setValue(self._total_trials)
+            self._rep_label.setText(f"Trial {self._total_trials} / {self._total_trials}")
+            self._status_label.setText("Experiment complete")
+            self._done_icon.setVisible(True)
             return
         frame = parse_frame(line)
         if frame is None:

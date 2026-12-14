@@ -17,6 +17,8 @@
 #include "customMode.h"
 
 // Experiment thread: waits for started=true, dispatches to mode, then resets.
+// A run that returns with started still true ended on its own (not via STOP):
+// report DONE. started is cleared first so no FRAME interleaves with it.
 void experimentThread() {
     while (true) {
         if (!started) { threads.yield(); continue; }
@@ -32,12 +34,14 @@ void experimentThread() {
                 break;
         }
 
+        bool completed = started;
         started    = false;
         fwState    = STATE_IDLE;
         activeMode = MODE_NONE;
         allLedsOff();
         trigFlag = 0;
         digitalWrite(PIN_TRIGGER, LOW);
+        if (completed) Serial.println("DONE");
     }
 }
 

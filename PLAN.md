@@ -83,3 +83,26 @@ reference, presented in table order, each repeated `stimReps` times (blocked).
 - [ ] Bare Teensy: `tests/test_p3m1_instructions.md` via serial monitor (user)
 - [ ] GUI against bare Teensy: Custom run progresses, frames show row values (user)
 - [ ] Full rig check with LEDs/hue (later, user)
+
+### P3-M2: DONE at end of run (Linear / Grid / Custom)
+
+When a run finishes its last trial on its own, the Teensy prints `DONE`; the session
+screen shows "Experiment complete" with a green dot. STOP never produces `DONE`;
+Solid/Behavioral never end on their own, so they never send it.
+
+#### Firmware
+- [x] `configurableFirmware.ino`: `completed = started` after the mode returns; clear
+      `started` (no FRAME can interleave), then print `DONE` if completed
+- [x] `tests/test_p3m2_instructions.md`; `test_p3m1_instructions.md` expects `DONE`
+
+#### GUI
+- [x] `param_form.py`: `done_icon()` (green #b1ff01 dot, hidden by default)
+- [x] `linear_view.py`, `grid_view.py` (Custom inherits Linear): status row with the dot;
+      `DONE` -> progress full, "Experiment complete", dot shown; `start_session()` hides it
+- [x] `protocol.py`: docstring documents `DONE`
+- [x] `test_offscreen.py`: `test_done_marks_experiment_complete` (all three modes),
+      `test_stop_does_not_show_done_icon` -- pass
+
+#### Verification
+- [ ] Bare Teensy: `tests/test_p3m2_instructions.md` (user)
+- [ ] GUI against bare Teensy: short Linear/Grid/Custom run ends with the green dot (user)

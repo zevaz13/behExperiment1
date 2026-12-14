@@ -1019,6 +1019,46 @@ def test_custom_full_settings_drops_stale_rows():
     print("  [OK] Removing a row drops it from the run metadata; only nStims is re-sent")
 
 
+# ---------------------------------------------------------------------------
+# DONE at end of run (P3-M2)
+# ---------------------------------------------------------------------------
+
+def test_done_marks_experiment_complete():
+    """Linear, Grid and Custom: DONE fills the progress bar and shows the green icon."""
+    for mode, session_attr, overrides in (
+        ("LINEAR", "_linear_session_page", {"steps": "4"}),
+        ("GRID", "_grid_session_page", {"steps": "2"}),
+        ("CUSTOM", "_custom_session_page", {"nStims": "1", "stim1": "1 2 3 4 5", "stimReps": "3"}),
+    ):
+        w, fake = _navigate_to_config(mode, overrides)
+        w._config_pages[mode].start_requested.emit()
+        w._cancel_countdown()
+        session = getattr(w, session_attr)
+        assert session._done_icon.isHidden()
+        fake.inject(_frame(trial=1))
+        fake.inject("DONE")
+        assert session._status_label.text() == "Experiment complete", f"{mode}: {session._status_label.text()}"
+        assert not session._done_icon.isHidden(), f"{mode}: green icon not shown"
+        assert session._progress.value() == session._total_trials > 0, mode
+
+        session._stop()
+        session.start_session(fake, w._config_pages[mode].full_settings(), None)
+        assert session._done_icon.isHidden() and session._status_label.text() == "Running...", mode
+        w.close()
+    print("  [OK] DONE shows 'Experiment complete' + green icon; a new run resets it")
+
+
+def test_stop_does_not_show_done_icon():
+    w, fake = _navigate_to_config("LINEAR")
+    w._linear_config_page.start_requested.emit()
+    w._cancel_countdown()
+    w._linear_session_page._stop()
+    assert w._linear_session_page._status_label.text() == "Stopped"
+    assert w._linear_session_page._done_icon.isHidden()
+    w.close()
+    print("  [OK] Stop shows 'Stopped' without the green icon")
+
+
 def test_all_pages_are_maximized():
     """M13.3: every page shows maximized (compact-window sizing was removed)."""
     calls: list[str] = []
@@ -1215,6 +1255,8 @@ TESTS = [
     test_custom_table_row_limit,
     test_custom_config_save_load_round_trip,
     test_custom_full_settings_drops_stale_rows,
+    test_done_marks_experiment_complete,
+    test_stop_does_not_show_done_icon,
 ]
 
 
