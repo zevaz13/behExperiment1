@@ -11,14 +11,14 @@ We created a new version of the GUI and Firmware to control the new firmware for
 - Ignore the LUX packages.
 - Firmware implementation should be modular, like the behavioral one above.
 - The PCB now supports more LEDs present at the same time. We have Red, Green, Yellow, Blue, and Cyan. 
-- We will create new directories for the new versions of the project these should exist in prototype2/ . These may be divided into Firmware/ and GUI/
+- We will create new directories for the new versions of the project these should exist in prototype3/ (current version). Firmware is in prototype3/configurableFirmware/ and GUI in prototype3/GUI/configurableFirmware/. prototype2/ is the previous version, kept for reference
 - We must use "uv" as package manager. ONLY UV for python related tasks.
 - The refactors for the first pcb are in `prototype/`: Python (PySide6 + pyqtgraph + pyserial, managed by `uv`). These are only for reference and are to remain untouched. We will use similar philosofy for this project. Don't read these unless absolutely needed. Ask for permission to do so
 - The new GUIs must run on native Windows, not WSL — the Teensy enumerates as a COM port that WSL2 can't see without extra passthrough setup. If developing/testing from WSL or Linux, set `UV_PROJECT_ENVIRONMENT=.venv-linux` there so the venv doesn't collide with the Windows one (see README.md).
 - ALWAYS keep a document called PLAN.md where we can communicate about the current plan of action. Write the current milestones to it, and checklists toward that.
 
 ## Project Goals
-Add new features to the Firmware to be added to prototype2/Firmware/ (new folder) and GUI  prototype2/GUI That support the requirements outlined in docs/prototype2/requirementsREP.md
+Add new features to the Firmware in prototype3/configurableFirmware/ and the GUI in prototype3/GUI/configurableFirmware/. Prototype2 requirements are in docs/prototype2/requirementsREP.md
 
 ## Coding standards
 1. Use latest versions of libraries and idiomatic approaches as of today
@@ -26,7 +26,7 @@ Add new features to the Firmware to be added to prototype2/Firmware/ (new folder
 3. Be concise. Keep README minimal. IMPORTANT: no emojis ever
 
 ## Information
-- Information about the progress in this project can be found in summary2.md, and /docs/prototype2. Read it as you need, at your discression. New documentation is to be written in /docs/prototype2/
+- Information about the progress in this project can be found in summary2.md, /docs/prototype2 and /docs/prototype3. Read it as you need, at your discression. New documentation is to be written in /docs/prototype3/
 
 ## Other, 
 - This project exist in a repository, we could also use Git issues to stablish goals.

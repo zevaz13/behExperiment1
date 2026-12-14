@@ -1,110 +1,85 @@
 # Plan
 
-## Prototype 2 Rapid Experiment Prototyping Tool
+## Prototype 3
 
-Design spec: `docs/superpowers/specs/2026-07-01-configurable-firmware-design.md`
-Requirements: `docs/prototype2/requirementsREP.md`
+Prototype 3 starts as a copy of prototype2's configurableFirmware (firmware + GUI).
+The prototype2 plan (M1-M17) is archived in `docs/prototype2/PLAN-prototype2.md`.
 
 Output paths:
-- Firmware: `prototype2/Firmware/configurableFirmware/`
-- GUI: `prototype2/GUI/configurableFirmware/`
+- Firmware: `prototype3/configurableFirmware/`
+- GUI: `prototype3/GUI/configurableFirmware/`
+- Docs: `docs/prototype3/` (to be created when needed)
 
 ### Testing convention
 - Firmware: manual test instruction files (`tests/test_mN_instructions.md`) run via Arduino IDE serial monitor
-- GUI: offscreen tests + mock serial link
+- GUI: offscreen tests (`test_offscreen.py`) + mock serial link
+
+---
+
+## Baseline review (2026-12-14)
+
+State of the copied code, for reference when planning changes.
+
+### Firmware
+- Modules: `globals` (all params + helpers), `serialParser` (MODE/SET/GET/START/STOP/PRESS),
+  `dataFrame` (17-field FRAME@ every 100 ms), `timerManager`, `ledControl`, `hueSensor`,
+  `baselineRunner`, and one file per mode (`solidMode`, `linearMode`, `gridMode`, `behavioralMode`).
+- One TeensyThreads experiment thread dispatches on `activeMode`; `loop()` handles serial + hue.
+- Stim/ref flicker ISR is duplicated across linear/grid/behavioral (only LEDB differs).
+
+### GUI
+- Pages: Connect -> ModeSelect -> per-mode config page -> session page.
+- `ParamForm` builds stage-grouped forms from `PARAM_SPEC` + `_ROW_ORDER`; config pages
+  send only changed params (diff vs GET baseline) before a 2 s START countdown.
+- Saving: Solid/Behavioral -> single JSON (metadata + press frames); Linear/Grid -> `.txt`
+  frame log + `.json` metadata sidecar.
+
+### Issues found (not scheduled; decide whether to fold into upcoming work)
+- [ ] F1 `randomSeed()` is never called: Behavioral walk jumps and knob shuffle repeat the
+      same sequence on every power-up.
+- [ ] F2 Serial output from three contexts (stream ISR, experiment thread forced press frame,
+      `loop()` OK/ERR replies) can interleave mid-line while running.
+- [ ] F3 STOP is not seen during `delay(interTrialWait)`; a new MODE+START arriving inside that
+      window is picked up by the old run loop, and its cleanup then stops the new run.
+- [ ] F4 `trialLength`/`interTrialWait` are not range-checked in firmware (negative -> huge unsigned).
+- [ ] G1 Behavioral GUI still carries the "0/0 press frame" workaround, made redundant by the
+      firmware's forced press frame; it also misreports a genuine press at 0/0.
+- [ ] G2 Default hue log path is relative (lands in the process's working directory).
+- [ ] G3 Known: full `test_offscreen.py` run segfaults at Qt teardown; one grid figure test fails.
+- [ ] G5 Offscreen tests are timing-sensitive when run together (windows are never closed).
+- [ ] G4 Strings still say "prototype 2" (pyproject description, protocol docstring).
 
 ---
 
 ## Milestones
 
-### M16: Randomized knob-LED mapping in Behavioral mode
+### P3-M1: Custom mode (table of stimuli)
 
-Randomize which knob drives LEDA vs LEDB in Behavioral mode, on each trial
-stop, gated behind a new `knobShuffle` flag (default off = current fixed
-knob1->LEDA/knob2->LEDB behavior). The live press table and saved data must
-show which LED each knob drove per press. Bounded to the already-shipped
-Behavioral mode code paths only — no new subsystems. Full design in
-`randomKnobsplan.md`.
+Design: `docs/prototype3/2026-12-14-custom-mode-design.md` (approved 2026-12-14).
+A table of up to 50 stimuli (R/Y/G/B/C intensities), each flickering against the
+reference, presented in table order, each repeated `stimReps` times (blocked).
 
-#### Firmware (`prototype2/Firmware/configurableFirmware/`)
-- [x] `globals.h`/`globals.cpp`: add `knobShuffleEnabled` (bool) and
-      `knobsSwapped` (`volatile bool`); default both `false`; reset in
-      `applyDefaults()`
-- [x] `serialParser.cpp`: `GET`/`SET knobShuffle` following the `hue`
-      triple-touch pattern (`printGet`, `printGetParam`, `applyParam`), no
-      mode-guard needed
-- [x] `behavioralMode.cpp`: resolve `pinA`/`pinB` from `knobsSwapped` at the
-      top of each trial (anchor + live loop use the resolved pins); after a
-      press stops a trial, if `knobShuffleEnabled`, draw uniform `[0,1)` and
-      flip `knobsSwapped` when `>= 0.5`
-- [x] `dataFrame.cpp`: append `Knob1`/`Knob2` fields to
-      `serialFrameOutput()` — role name (`LEDA`/`LEDB`) per current
-      `knobsSwapped` state in Behavioral mode, `NONE`/`NONE` otherwise
-- [x] `docs/prototype2/statusREP.md`: document `knobShuffleEnabled`/
-      `knobsSwapped` globals, `SET knobShuffle 0/1`, new 17-field frame
-      layout, updated M6 (Behavioral mode) description, file-map/milestone
-      table entries, new "What M16 implements" sections (firmware + GUI)
-- [x] New `tests/test_m16_instructions.md`: manual serial-monitor test for
-      `SET`/`GET knobShuffle`, default-off fixed mapping, enabled-mode
-      alternation across ~20+ trials, and press-frame timing (reflects the
-      mapping used *during* the trial, not the post-press swap)
+#### Firmware (`prototype3/configurableFirmware/`)
+- [x] `globals`: `MAX_CUSTOM_STIMS` (grid already uses `MAX_STIMS`), `nStims`, `stimReps`, `stimTable[50][5]`, `MODE_CUSTOM`; reset in `applyDefaults()`
+- [x] `serialParser`: `MODE CUSTOM`, SET `nStims`/`stimReps`/`stim<N>`, GET lines (Custom only), START guard `ERR no stimuli`
+- [x] New `customMode.cpp/.h`: baselines, rows x reps loop, own flicker ISR (5 LEDs vs ref1-3)
+- [x] `configurableFirmware.ino`: dispatch `MODE_CUSTOM`
+- [x] `tests/test_p3m1_instructions.md`: bare-Teensy serial-monitor checks
 
-#### GUI (`prototype2/GUI/configurableFirmware/`)
-- [x] `protocol.py`: append `Knob1`/`Knob2` to `FRAME_FIELDS`, exclude from
-      int-coercion, update docstring
-- [x] `param_form.py`: add `knobShuffle` to `PARAM_SPEC` (Stimulus stage,
-      bool) and `_ROW_ORDER`
-- [x] `behavioral_view.py`: add `knobShuffle` to `BEHAVIORAL_PARAM_KEYS`;
-      widen `BehavioralSessionPage` table to 5 columns
-      (`Press #`, LEDA name, LEDB name, `Knob1`, `Knob2`); populate the new
-      columns in `_on_line()` from the frame
-- [x] `test_offscreen.py`: added `knob1=`/`knob2=` params (default `"NONE"`)
-      to the shared `_frame()` helper, `"knobShuffle": "0"` to
-      `_BEHAVIORAL_DEFAULTS`; added `test_behavioral_knob_shuffle_checkbox_round_trips`,
-      `test_behavioral_table_has_knob_columns`, and extended
-      `test_parse_frame_valid` for the 17-field frame
+#### GUI (`prototype3/GUI/configurableFirmware/`)
+- [x] `param_form.py`: `stimReps` in `PARAM_SPEC` / `_ROW_ORDER`
+- [x] New `custom_view.py`: `StimTable`, `CustomConfigPage`, `CustomSessionPage`
+- [x] `main_window.py`: Custom button + page wiring
+- [x] `protocol.py`: docstring (CUSTOM, stim params)
+- [x] `test_offscreen.py`: table, load, changed values, progress total
 
 #### Verification
-- [x] `UV_PROJECT_ENVIRONMENT=.venv-linux uv run python test_offscreen.py`:
-      60/61 tests pass. The full-suite run hits a pre-existing Qt/offscreen
-      teardown segfault partway through (documented in `statusREP.md`'s M14
-      notes) — confirmed unrelated to M16 by reproducing it identically on
-      unmodified baseline code via `git stash`. Every test run in isolation
-      (all 61, one subprocess each) passes except
-      `test_grid_save_figure_contents_depend_on_hue`, which also fails
-      identically on unmodified baseline code (pre-existing, unrelated to
-      Behavioral/knob code — Grid mode, untouched by M16). All Behavioral
-      and M16-specific tests pass, including the 2 new ones.
-- [x] Firmware: manual flash + `tests/test_m16_instructions.md` via Arduino
-      IDE serial monitor (user step, per CLAUDE.md) — passed
-- [x] GUI: live-hardware run on native Linux Mint (not WSL), Teensy over
-      `/dev/ttyACM*`; required installing the `libxcb-cursor0` system package
-      for the Qt6 xcb platform plugin — all tested and working
-
-**M16: done.**
-### M17: Per-session config memory (Linear / Grid / Behavioral)
-
-A session is one GUI run with one Teensy connection. Each mode opens with
-firmware defaults the first time; after that, its config form keeps the last
-values (edited or loaded from JSON) until the connection drops or the GUI
-closes.
-
-#### GUI (`prototype2/GUI/configurableFirmware/`)
-- [x] `linear_view.py`, `grid_view.py`, `behavioral_view.py`: config page
-      populates the form from GET only on the first `setup()` of a session
-      (`_configured` flag); `_baseline` is still refreshed every time, so
-      `changed_values()` re-sends the kept values via SET on Start
-- [x] Same three pages: `forget_session()` clears the flag
-- [x] `main_window.py`: `_teardown_link()` calls `forget_session()` on every
-      config page (disconnect or window close)
-- [ ] Not changed: experiment name and hue log path still reset on each
-      `setup()` (`SavingSection.reset()`)
-
-#### Verification
-- [x] Scratch script (offscreen): edit a Linear param, call `setup()` again,
-      value kept and reported by `changed_values()`; after `forget_session()`
-      the form returns to defaults
-- [ ] `test_offscreen.py`: full-suite run hits the known Qt teardown crash;
-      no automated test added for M17 yet
-- [ ] GUI: live-hardware check (run Linear, Back, reopen Linear: config
-      unchanged; unplug/replug: defaults) -- user step
+- [x] Offscreen GUI tests: 7 new Custom tests pass. `linear_view.LinearSessionPage` now has
+      `_MODE`/`_experimental_trials()`/`_summary()` hooks reused by `CustomSessionPage`; Linear tests pass.
+      Known flake (G5 below): `test_linear_start_sends_only_changed_params` can fail when many
+      earlier tests run in the same process (countdown timer ticks late); reproduced without any
+      Custom test, passes alone.
+- [ ] Firmware compiles (Arduino IDE, user)
+- [ ] Bare Teensy: `tests/test_p3m1_instructions.md` via serial monitor (user)
+- [ ] GUI against bare Teensy: Custom run progresses, frames show row values (user)
+- [ ] Full rig check with LEDs/hue (later, user)
