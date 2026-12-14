@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <TeensyThreads.h>
+#include <Entropy.h>
 
 #include "pinDefs.h"
 #include "globals.h"
@@ -54,6 +55,11 @@ void setup() {
     pinMode(PIN_BUTTON,  INPUT_PULLUP);
     analogWriteResolution(12);
     analogReadResolution(12);
+
+    // Seed random() from the hardware TRNG so Behavioral walk jumps and knob
+    // shuffle differ on every power-up.
+    Entropy.Initialize();
+    randomSeed(Entropy.random());
 
     startStream();
     threads.addThread(experimentThread, 1);

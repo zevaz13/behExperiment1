@@ -35,8 +35,10 @@ State of the copied code, for reference when planning changes.
   frame log + `.json` metadata sidecar.
 
 ### Issues found (not scheduled; decide whether to fold into upcoming work)
-- [ ] F1 `randomSeed()` is never called: Behavioral walk jumps and knob shuffle repeat the
-      same sequence on every power-up.
+- [x] F1 `randomSeed()` is never called: Behavioral walk jumps and knob shuffle repeat the
+      same sequence on every power-up. Fixed: `setup()` seeds from the TRNG (`Entropy` library).
+      Check: power-cycle twice, start Behavioral, compare the first few press-to-target jumps / knob
+      swaps -- they should differ between power-ups (user, hardware).
 - [ ] F2 Serial output from three contexts (stream ISR, experiment thread forced press frame,
       `loop()` OK/ERR replies) can interleave mid-line while running.
 - [ ] F3 STOP is not seen during `delay(interTrialWait)`; a new MODE+START arriving inside that
@@ -79,8 +81,8 @@ reference, presented in table order, each repeated `stimReps` times (blocked).
       Known flake (G5 below): `test_linear_start_sends_only_changed_params` can fail when many
       earlier tests run in the same process (countdown timer ticks late); reproduced without any
       Custom test, passes alone.
-- [ ] Firmware compiles (Arduino IDE, user)
-- [ ] Bare Teensy: `tests/test_p3m1_instructions.md` via serial monitor (user)
+- [x] Firmware compiles (Arduino IDE, user)
+- [x] Bare Teensy: `tests/test_p3m1_instructions.md` via serial monitor (user)
 - [ ] GUI against bare Teensy: Custom run progresses, frames show row values (user)
 - [ ] Full rig check with LEDs/hue (later, user)
 
@@ -104,5 +106,10 @@ Solid/Behavioral never end on their own, so they never send it.
       `test_stop_does_not_show_done_icon` -- pass
 
 #### Verification
-- [ ] Bare Teensy: `tests/test_p3m2_instructions.md` (user)
-- [ ] GUI against bare Teensy: short Linear/Grid/Custom run ends with the green dot (user)
+- [x] Bare Teensy: `tests/test_p3m2_instructions.md` (user)
+- [x] GUI against bare Teensy: short Linear/Grid/Custom run ends with the green dot (user)
+
+### Next session: real-hardware checks (user)
+- [ ] P3-M1 Custom: run on the rig, confirm the five LEDs flicker against the reference; hue on/off
+- [ ] P3-M2 DONE: confirm on the rig (already confirmed on bare Teensy + GUI)
+- [ ] F1: Behavioral sequence differs across power-ups
