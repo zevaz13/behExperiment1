@@ -29,6 +29,7 @@ import behavioral_view  # noqa: E402
 import custom_view  # noqa: E402
 import grid_view  # noqa: E402
 import linear_view  # noqa: E402
+import onecmd_view  # noqa: E402
 import solid_view  # noqa: E402
 from config_io import load_config, save_config  # noqa: E402
 from main_window import START_DELAY_S, MainWindow  # noqa: E402
@@ -119,9 +120,16 @@ _CUSTOM_DEFAULTS = {
     "hue": "0", "nStims": "0", "stimReps": "1",
 }
 
+_ONECMD_DEFAULTS = {
+    "freq": "10", "trialLength": "3000", "interTrialWait": "750",
+    "ref1Led": "NONE", "ref1Int": "0", "ref2Led": "NONE", "ref2Int": "0",
+    "ref3Led": "NONE", "ref3Int": "0", "hue": "0",
+}
+
 _DEFAULTS_BY_MODE = {
     "LINEAR": _LINEAR_DEFAULTS, "GRID": _GRID_DEFAULTS,
     "BEHAVIORAL": _BEHAVIORAL_DEFAULTS, "CUSTOM": _CUSTOM_DEFAULTS,
+    "ONECMD": _ONECMD_DEFAULTS,
 }
 
 
@@ -1186,6 +1194,218 @@ def test_behavioral_save_press_log_writes_combined_json():
 # Runner
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# One command mode
+# ---------------------------------------------------------------------------
+
+def _onecmd_armed(save_dir: Path | None = None, hue: bool = False) -> tuple[MainWindow, FakeSerialLink, "onecmd_view.OneCmdPage"]:
+    """Navigates to One command, applies settings and acknowledges START."""
+    w, fake = _navigate_to_config("ONECMD")
+    page = w._onecmd_page
+    page._form._widgets["hue"].setChecked(hue)
+    if save_dir is not None:
+        page._saving._save_checkbox.setChecked(True)
+        page._saving._explicit_path = save_dir / "run.txt"
+    page._form._widgets["ref1Led"].setCurrentText("BLUE")
+    page._form._widgets["ref1Int"].setValue(780)
+    fake.sent.clear()
+    page._apply_btn.click()
+    fake.inject("OK START")
+    return w, fake, page
+
+
+def test_onecmd_mode_select_shows_page_without_countdown():
+    w, fake = _navigate_to_config("ONECMD")
+    assert fake.sent == ["MODE ONECMD", "GET"], fake.sent
+    page = w._onecmd_page
+    assert w._stack.currentWidget() is page
+    assert not page._send_btn.isEnabled(), "Send must wait for Apply settings"
+    w.close()
+    print("  [OK] One command: MODE ONECMD + GET, Send disabled until settings are applied")
+
+
+def test_onecmd_apply_sends_mode_full_set_and_start():
+    w, fake, page = _onecmd_armed()
+    assert fake.sent[0] == "MODE ONECMD", fake.sent
+    assert fake.sent[1].startswith("SET "), fake.sent
+    for part in ("freq 10", "trialLength 3000", "interTrialWait 750", "ref1Led BLUE", "ref1Int 780",
+                 "ref2Led NONE", "hue 0"):
+        assert part in fake.sent[1], f"{part!r} missing from {fake.sent[1]!r}"
+    assert fake.sent[2] == "START" and len(fake.sent) == 3, fake.sent
+    assert w._countdown_timer is None, "One command has no countdown"
+    assert not page._settings_box.isEnabled(), "Settings lock while armed"
+    assert not page._saving.isEnabled(), "Saving locks while armed"
+    assert page._send_btn.isEnabled()
+    w.close()
+    print("  [OK] One command: Apply settings sends MODE, full SET, START at once and locks settings")
+
+
+def test_onecmd_send_gated_by_done():
+    w, fake, page = _onecmd_armed()
+    for led, val in zip(onecmd_view.STIM_LEDS, (1100, 2000, 600, 0, 1200)):
+        page._led_spins[led].setValue(val)
+    fake.sent.clear()
+    page._send_btn.click()
+    assert fake.sent == ["STIM 1100 2000 600 0 1200"], fake.sent
+    assert not page._send_btn.isEnabled()
+    fake.inject("OK STIM")
+    assert page._sent_list.count() == 1 and "1100" in page._sent_list.item(0).text()
+    assert "Trial 1" in page._status_label.text(), page._status_label.text()
+    assert not page._send_btn.isEnabled()
+    fake.inject("DONE")
+    assert page._send_btn.isEnabled() and page._status_label.text() == "Ready"
+    w.close()
+    print("  [OK] One command: Send disabled from STIM until DONE; sent list grows on OK STIM")
+
+
+def test_onecmd_error_reenables_send():
+    w, fake, page = _onecmd_armed()
+    page._send_btn.click()
+    fake.inject("ERR busy")
+    assert page._send_btn.isEnabled() and page._status_label.text() == "ERR busy"
+    assert page._sent_list.count() == 0
+    w.close()
+    print("  [OK] One command: an ERR reply to STIM re-enables Send and is shown")
+
+
+def test_onecmd_start_error_keeps_send_disabled():
+    w, fake = _navigate_to_config("ONECMD")
+    page = w._onecmd_page
+    page._apply_btn.click()
+    fake.inject("ERR hue sensor not connected")
+    assert not page._send_btn.isEnabled()
+    assert page._status_label.text() == "ERR hue sensor not connected"
+    w.close()
+    print("  [OK] One command: a refused START leaves Send disabled")
+
+
+def test_onecmd_saves_command_and_frame_logs():
+    with tempfile.TemporaryDirectory() as tmp:
+        w, fake, page = _onecmd_armed(Path(tmp))
+        fake.inject(_frame(trial=0))
+        page._led_spins["RED"].setValue(4095)
+        page._send_btn.click()
+        fake.inject("OK STIM")
+        fake.inject(_frame(trial=1, red=4095, trigger=1))
+        fake.inject("DONE")
+        page._stop_btn.click()
+
+        commands = (Path(tmp) / "run_commands.txt").read_text().splitlines()
+        meta = json.loads((Path(tmp) / "run.json").read_text())
+        assert not (Path(tmp) / "run_frames.txt").exists(), "No frame log with hue off"
+    assert commands[0] == "trial sent_at RED YELLOW GREEN BLUE CYAN", commands
+    parts = commands[1].split()
+    assert parts[0] == "1" and parts[2:] == ["4095", "0", "0", "0", "0"], commands
+    assert meta["mode"] == "onecmd" and meta["ref1Led"] == "BLUE", meta
+    w.close()
+    print("  [OK] One command: command log and JSON metadata saved; no frame log with hue off")
+
+
+def test_onecmd_stop_unlocks_settings():
+    w, fake, page = _onecmd_armed()
+    fake.sent.clear()
+    page._stop_btn.click()
+    assert fake.sent == ["STOP"], fake.sent
+    assert page._settings_box.isEnabled() and page._saving.isEnabled() and not page._send_btn.isEnabled()
+    fake.inject("DONE")  # late line after STOP must not re-enable Send
+    assert not page._send_btn.isEnabled()
+    w.close()
+    print("  [OK] One command: Stop sends STOP, unlocks settings, disables Send")
+
+
+def test_onecmd_back_sends_stop():
+    w, fake, page = _onecmd_armed()
+    fake.sent.clear()
+    page.back_requested.emit()
+    assert fake.sent == ["STOP"], fake.sent
+    assert w._stack.currentWidget() is w._mode_select_page
+    w.close()
+    print("  [OK] One command: Back sends STOP and returns to mode selection")
+
+
+def test_onecmd_config_save_load_round_trip():
+    w, _fake = _navigate_to_config("ONECMD")
+    page = w._onecmd_page
+    page._form._widgets["trialLength"].setValue(1500)
+    page._form._widgets["ref2Led"].setCurrentText("YELLOW")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "onecmdParamConfig_rt.json"
+        with patch.object(onecmd_view.QFileDialog, "getSaveFileName", return_value=(str(path), "")):
+            page._on_save()
+        w2, _fake2 = _navigate_to_config("ONECMD")
+        page2 = w2._onecmd_page
+        with patch.object(onecmd_view.QFileDialog, "getOpenFileName", return_value=(str(path), "")):
+            page2._on_load()
+    values = page2._form.values()
+    assert values["trialLength"] == 1500 and values["ref2Led"] == "YELLOW", values
+    w.close()
+    w2.close()
+    print("  [OK] One command: config save/load restores the settings")
+
+
+def test_onecmd_save_results_after_stop():
+    w, fake, page = _onecmd_armed(hue=True)  # saving NOT ticked beforehand
+    assert not page._save_results_btn.isEnabled()
+    fake.inject(_frame(trial=0))
+    page._led_spins["CYAN"].setValue(1200)
+    page._send_btn.click()
+    fake.inject("OK STIM")
+    fake.inject(_frame(trial=1, cyan=1200, trigger=1))
+    fake.inject("DONE")
+    assert not page._save_results_btn.isEnabled(), "Save results only after Stop"
+    page._stop_btn.click()
+    assert page._save_results_btn.isEnabled()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "after.txt"
+        with patch.object(onecmd_view.QFileDialog, "getSaveFileName", return_value=(str(target), "")):
+            page._save_results_btn.click()
+        commands = (Path(tmp) / "after_commands.txt").read_text().splitlines()
+        frames = (Path(tmp) / "after_frames.txt").read_text().splitlines()
+        meta = json.loads((Path(tmp) / "after.json").read_text())
+    assert commands[0] == "trial sent_at RED YELLOW GREEN BLUE CYAN" and len(commands) == 2, commands
+    assert commands[1].split()[2:] == ["0", "0", "0", "0", "1200"], commands
+    assert frames[0] == " ".join(FRAME_FIELDS) and len(frames) == 3, frames
+    assert meta["mode"] == "onecmd" and meta["ref1Led"] == "BLUE", meta
+
+    fake.sent.clear()
+    page._apply_btn.click()  # a new session starts empty
+    assert not page._save_results_btn.isEnabled()
+    w.close()
+    print("  [OK] One command: Save results after Stop writes commands, frames (hue on) and metadata")
+
+
+def test_onecmd_save_results_hue_off_has_no_frames():
+    w, fake, page = _onecmd_armed()
+    fake.inject(_frame(trial=0))
+    page._send_btn.click()
+    fake.inject("OK STIM")
+    fake.inject("DONE")
+    page._stop_btn.click()
+    with tempfile.TemporaryDirectory() as tmp:
+        with patch.object(onecmd_view.QFileDialog, "getSaveFileName", return_value=(str(Path(tmp) / "x.txt"), "")):
+            page._save_results_btn.click()
+        names = sorted(p.name for p in Path(tmp).iterdir())
+    assert names == ["x.json", "x_commands.txt"], names
+    w.close()
+    print("  [OK] One command: Save results with hue off writes only commands + metadata")
+
+
+ONECMD_TESTS = [
+    test_onecmd_save_results_after_stop,
+    test_onecmd_save_results_hue_off_has_no_frames,
+    test_onecmd_mode_select_shows_page_without_countdown,
+    test_onecmd_apply_sends_mode_full_set_and_start,
+    test_onecmd_send_gated_by_done,
+    test_onecmd_error_reenables_send,
+    test_onecmd_start_error_keeps_send_disabled,
+    test_onecmd_saves_command_and_frame_logs,
+    test_onecmd_stop_unlocks_settings,
+    test_onecmd_back_sends_stop,
+    test_onecmd_config_save_load_round_trip,
+]
+
+
 TESTS = [
     test_parse_frame_valid,
     test_parse_frame_rejects_non_frame,
@@ -1257,6 +1477,7 @@ TESTS = [
     test_custom_full_settings_drops_stale_rows,
     test_done_marks_experiment_complete,
     test_stop_does_not_show_done_icon,
+    *ONECMD_TESTS,
 ]
 
 

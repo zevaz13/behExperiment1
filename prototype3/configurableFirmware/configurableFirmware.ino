@@ -16,10 +16,12 @@
 #include "gridMode.h"
 #include "behavioralMode.h"
 #include "customMode.h"
+#include "oneCmdMode.h"
 
 // Experiment thread: waits for started=true, dispatches to mode, then resets.
 // A run that returns with started still true ended on its own (not via STOP):
 // report DONE. started is cleared first so no FRAME interleaves with it.
+// runOneCmd() returns only on STOP (it prints its own DONE after every trial).
 void experimentThread() {
     while (true) {
         if (!started) { threads.yield(); continue; }
@@ -30,6 +32,7 @@ void experimentThread() {
             case MODE_GRID:       runGrid();       break;
             case MODE_BEHAVIORAL: runBehavioral(); break;
             case MODE_CUSTOM:     runCustom();     break;
+            case MODE_ONECMD:     runOneCmd();     break;
             default:
                 while (started) { threads.yield(); }
                 break;

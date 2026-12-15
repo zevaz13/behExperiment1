@@ -5,18 +5,22 @@ docs/prototype2/statusREP.md for the full protocol reference; Custom mode in
 docs/prototype3/2026-12-14-custom-mode-design.md.
 
 Commands (GUI -> Teensy):
-    MODE <SOLID|LINEAR|GRID|BEHAVIORAL|CUSTOM>
+    MODE <SOLID|LINEAR|GRID|BEHAVIORAL|CUSTOM|ONECMD>
     SET <param> <value>[, <param> <value> ...]
     GET [param]
     START
     STOP
     PRESS   (Solid or Behavioral only, while running)
+    STIM R Y G B C   (One command only, while running; five ints 0-4095)
 
 Custom mode params (SET and GET; GET lists them only in Custom mode):
     nStims <0-50>, stimReps <1-20>, stim<N> "R Y G B C" (five ints 0-4095, N = 1..nStims)
 
 DONE (Teensy -> GUI): printed once when a Linear/Grid/Custom run finishes its
 last trial on its own; never after STOP, never in Solid/Behavioral.
+In One command mode (docs/prototype3/2026-12-15-one-command-mode-design.md)
+DONE follows every STIM (trial + ISI finished, ready for the next STIM); STIM
+replies OK STIM, ERR busy (trial in progress) or ERR bad stim.
 
 Frame format (every 100 ms while running):
     FRAME@TrialNumber@Red@Yellow@Green@Blue@Cyan@HUE_R@HUE_G@HUE_B@HUE_CT@HUE_L@LEDA@LEDB@Press@Trigger@Knob1@Knob2

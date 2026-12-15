@@ -13,6 +13,7 @@ static const char* modeName() {
         case MODE_GRID:       return "GRID";
         case MODE_BEHAVIORAL: return "BEHAVIORAL";
         case MODE_CUSTOM:     return "CUSTOM";
+        case MODE_ONECMD:     return "ONECMD";
         default:              return "NONE";
     }
 }
@@ -32,13 +33,17 @@ static int stimRowIndex(const String& p) {
     return n - 1;
 }
 
-// Parse "R Y G B C" into stimTable[row]. Returns false unless exactly five ints.
-static bool parseStimRow(int row, const String& v) {
+// Parse "R Y G B C" into out[5], each constrained 0-4095. Returns false unless exactly five ints.
+static bool parseRgybc(const String& v, int out[5]) {
     int vals[5];
     char extra;
     if (sscanf(v.c_str(), "%d %d %d %d %d %c", &vals[0], &vals[1], &vals[2], &vals[3], &vals[4], &extra) != 5) return false;
-    for (int c = 0; c < 5; c++) stimTable[row][c] = constrain(vals[c], 0, 4095);
+    for (int c = 0; c < 5; c++) out[c] = constrain(vals[c], 0, 4095);
     return true;
+}
+
+static bool parseStimRow(int row, const String& v) {
+    return parseRgybc(v, stimTable[row]);
 }
 
 static void printGet() {
@@ -179,6 +184,7 @@ static void handleMode(const String& arg) {
     else if (arg.equalsIgnoreCase("GRID"))       newMode = MODE_GRID;
     else if (arg.equalsIgnoreCase("BEHAVIORAL")) newMode = MODE_BEHAVIORAL;
     else if (arg.equalsIgnoreCase("CUSTOM"))     newMode = MODE_CUSTOM;
+    else if (arg.equalsIgnoreCase("ONECMD"))     newMode = MODE_ONECMD;
     else { Serial.print("ERR unknown mode: "); Serial.println(arg); return; }
 
     activeMode = newMode;
@@ -226,6 +232,8 @@ static void handleStart() {
     trigFlag = 0;
     pressFlag = false;
     guiPressRequest = false;
+    stimPending = false;
+    stimBusy = false;
     started  = true;
     fwState  = STATE_RUNNING;
     Serial.println("OK START");
@@ -304,6 +312,22 @@ void handleSerial() {
         } else {
             Serial.println("ERR PRESS only valid in SOLID or BEHAVIORAL mode while running");
         }
+        return;
+    }
+
+    // STIM R Y G B C — One command mode only, while armed and no trial in progress
+    if (cmd.startsWith("STIM ") || cmd.startsWith("stim ")) {
+        if (fwState != STATE_RUNNING || activeMode != MODE_ONECMD) {
+            Serial.println("ERR STIM only valid in ONECMD mode while running");
+            return;
+        }
+        if (stimBusy) { Serial.println("ERR busy"); return; }
+        int vals[5];
+        if (!parseRgybc(cmd.substring(5), vals)) { Serial.println("ERR bad stim"); return; }
+        for (int c = 0; c < 5; c++) pendingStim[c] = vals[c];
+        stimBusy = true;
+        Serial.println("OK STIM");
+        stimPending = true;
         return;
     }
 

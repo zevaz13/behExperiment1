@@ -3,6 +3,9 @@
 Navigation: Connect -> ModeSelect -> per-mode view.
 - Solid has no config screen: MainWindow sends MODE (+ SET hue) + START
   immediately and shows SolidView.
+- One command (ONECMD) also sends MODE then GET, but has a single page whose
+  Apply settings sends MODE/SET/START at once (no countdown) and whose Send
+  command sends single STIM lines.
 - Linear/Grid/Behavioral/Custom send MODE then GET, and once the full settings
   response arrives, show that mode's config screen (Start). The config
   screen's Start emits start_requested; MainWindow sends the changed-param
@@ -36,6 +39,7 @@ from behavioral_view import BehavioralConfigPage, BehavioralSessionPage
 from custom_view import CustomConfigPage, CustomSessionPage
 from grid_view import GridConfigPage, GridSessionPage
 from linear_view import LinearConfigPage, LinearSessionPage
+from onecmd_view import OneCmdPage
 from protocol import build_mode_command, build_set_command, parse_get_response
 from serial_link import SerialLink, find_teensy_port, list_all_ports
 from solid_view import SolidView
@@ -45,13 +49,14 @@ AUTO_DETECT_ATTEMPTS_BEFORE_FALLBACK = 6
 
 START_DELAY_S = 2
 
-MODES = ("SOLID", "LINEAR", "GRID", "BEHAVIORAL", "CUSTOM")
+MODES = ("SOLID", "LINEAR", "GRID", "BEHAVIORAL", "CUSTOM", "ONECMD")
 MODE_LABELS = {
     "SOLID": "Solid",
     "LINEAR": "Linear (Steps)",
     "GRID": "Grid",
     "BEHAVIORAL": "Behavioral",
     "CUSTOM": "Custom",
+    "ONECMD": "One command",
 }
 
 _ACCENT = "#ff7256"
@@ -246,6 +251,7 @@ class MainWindow(QMainWindow):
         self._behavioral_session_page = BehavioralSessionPage()
         self._custom_config_page = CustomConfigPage()
         self._custom_session_page = CustomSessionPage()
+        self._onecmd_page = OneCmdPage()
 
         self._stack = QStackedWidget()
         for page in (
@@ -260,6 +266,7 @@ class MainWindow(QMainWindow):
             self._behavioral_session_page,
             self._custom_config_page,
             self._custom_session_page,
+            self._onecmd_page,
         ):
             self._stack.addWidget(page)
         self.setCentralWidget(self._stack)
@@ -277,6 +284,7 @@ class MainWindow(QMainWindow):
             "GRID": self._grid_config_page,
             "BEHAVIORAL": self._behavioral_config_page,
             "CUSTOM": self._custom_config_page,
+            "ONECMD": self._onecmd_page,
         }
 
         self._connect_page.connected.connect(self._on_connected)
@@ -296,6 +304,8 @@ class MainWindow(QMainWindow):
         )
         self._custom_config_page.back_requested.connect(self._on_back_requested)
         self._custom_session_page.back_requested.connect(self._on_back_requested)
+        self._onecmd_page.apply_requested.connect(self._on_onecmd_apply)
+        self._onecmd_page.back_requested.connect(self._on_back_requested)
 
         QApplication.instance().setStyleSheet(_STYLE)
 
@@ -357,6 +367,11 @@ class MainWindow(QMainWindow):
         self._active_page = self._behavioral_session_page
         self._switch_to(self._behavioral_session_page)
         self._run_start_countdown(self._behavioral_session_page)
+
+    def _on_onecmd_apply(self) -> None:
+        """One command arms at once: no countdown (the page sends MODE/SET/START)."""
+        if self._link is not None:
+            self._onecmd_page.apply(self._link)
 
     def _start_experiment(self, config_page, session_page) -> None:
         if self._link is None:

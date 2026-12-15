@@ -8,7 +8,7 @@
 static volatile bool flickerPhase = false;
 
 // Stim phase: all five LEDs at the current row's values (ledVal[]). Ref phase: ref1 + ref2 + ref3.
-static void customFlickerISR() {
+void customFlickerISR() {
     flickerPhase = !flickerPhase;
 
     if (!flickerPhase) {
@@ -25,6 +25,8 @@ static void customFlickerISR() {
     }
 }
 
+void seedFlickerPhase() { flickerPhase = true; }
+
 // Rows in table order, each repeated stimReps times back-to-back (blocked).
 // Trial numbers run 1..nStims*stimReps; row = (trial - 1) / stimReps + 1.
 void runCustom() {
@@ -37,8 +39,7 @@ void runCustom() {
             // Row values are read by the ISR and the data frame
             for (int j = 0; j < 5; j++) ledVal[j] = stimTable[row][j];
 
-            // Seed true so the first ISR toggle (true -> false) lands on the stim phase.
-            flickerPhase = true;
+            seedFlickerPhase();
             trigFlag = 1;
             digitalWrite(PIN_TRIGGER, HIGH);
             startFlicker(customFlickerISR, halfPeriod);

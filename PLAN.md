@@ -117,3 +117,43 @@ Solid/Behavioral never end on their own, so they never send it.
 
 ### Pending hardware checks (user, when the hue sensor is available)
 - [ ] P3-M1 Custom: run with hue on and off; hue values logged in frames
+
+### P3-M3: One command mode (ONECMD)
+
+Design: `docs/prototype3/2026-12-15-one-command-mode-design.md` (approved 2026-12-15).
+Settings applied once (freq, trialLength, ISI, ref1-3, hue), then single stimuli
+`STIM R Y G B C`: one trial + ISI each, `DONE` after each. No countdown, no baselines.
+
+#### Firmware (`prototype3/configurableFirmware/`)
+- [x] `globals`: `MODE_ONECMD`, `stimPending`, `stimBusy`, `pendingStim[5]`
+- [x] `customMode.h`: expose `customFlickerISR()` + `seedFlickerPhase()` for reuse
+- [x] New `oneCmdMode.cpp/.h`: `runOneCmd()` waits for STIM, trial, STOP-aware ISI, `DONE`
+- [x] `serialParser`: `MODE ONECMD`, `STIM` command (`OK STIM` / `ERR busy` / `ERR bad stim` / not-armed error), reset flags in START
+- [x] `configurableFirmware.ino`: dispatch `MODE_ONECMD`
+- [x] `tests/test_p3m3_instructions.md`: bare-Teensy serial-monitor checks
+
+#### GUI (`prototype3/GUI/configurableFirmware/`)
+- [x] New `onecmd_view.py`: `OneCmdPage` (Settings group + Apply settings; Command group + Send command, status, sent list; Saving at the bottom; Stop/Back)
+- [x] Saving: `..._commands.txt`, `..._frames.txt`, `.json` metadata (Save checkbox, available without hue)
+- [x] `main_window.py`: "One command" button, page wiring (MODE + GET -> page, no countdown)
+- [x] `protocol.py`: docstring (ONECMD, STIM, per-trial DONE)
+- [x] `test_offscreen.py`: apply sends MODE/SET/START, Send gated by DONE, errors re-enable Send, command log written, Stop unlocks settings
+
+#### Verification
+- [x] Offscreen GUI tests: 9 One command tests pass; existing navigation/saving/Custom/DONE tests pass
+      except the known grid figure failure (G3)
+- [x] Firmware compiles (arduino-cli bundled with the IDE, teensy40)
+- [x] Bare Teensy: `tests/test_p3m3_instructions.md` (user, 2026-12-15)
+- [x] GUI against Teensy / rig: apply, send several commands, stop; check saved files (user, 2026-12-15)
+
+#### Follow-up (user feedback 2026-12-15)
+- [x] Saving section moved to the bottom of the screen, below the sent-commands list (still locked while armed)
+- [x] "Save results..." next to Stop: saves the stopped session (commands, frames, metadata) without pre-ticked saving; session kept in memory until the next Apply
+- [x] `_frames.txt` only saved when hue is on (both save paths); checkbox renamed "Save results to file"
+- [ ] Check the new layout and Save results in the GUI (user)
+
+### P3-D1: Documentation (2026-12-15)
+- [x] `prototype3/docs/firmware.md`: architecture, state machine, commands, parameters, FRAME from the Teensy's side, modes
+- [x] `prototype3/docs/gui.md`: flow, what the GUI sends per mode, screens and configurations, files
+- [x] `prototype3/docs/serial-control.md`: driving ONECMD from another program; `docs/examples/onecmd_client.py` (tested against a simulated Teensy)
+- [ ] Run `onecmd_client.py` against the real Teensy (user)

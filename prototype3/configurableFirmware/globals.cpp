@@ -34,6 +34,10 @@ int nStims = 0;
 int stimReps = 1;
 int stimTable[MAX_CUSTOM_STIMS][5] = {};
 
+volatile bool stimPending = false;
+volatile bool stimBusy = false;
+volatile int  pendingStim[5] = {};
+
 bool knobShuffleEnabled = false;
 volatile bool knobsSwapped = false;
 

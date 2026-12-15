@@ -458,12 +458,12 @@ class SavingSection(QWidget):
     pattern used before, computed silently.
     """
 
-    def __init__(self, mode: str, parent=None) -> None:
+    def __init__(self, mode: str, parent=None, checkbox_label: str = "Save hue data to file") -> None:
         super().__init__(parent)
         self._mode = mode  # "linear" | "grid" -> used in the default filename
         self._explicit_path: Path | None = None
 
-        self._save_checkbox = QCheckBox("Save hue data to file")
+        self._save_checkbox = QCheckBox(checkbox_label)
         self._name_edit = QLineEdit()
         self._name_edit.setPlaceholderText("optional")
         self._path_label = QLabel("(default location)")

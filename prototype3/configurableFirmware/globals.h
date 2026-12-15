@@ -6,7 +6,7 @@
 
 // ── State machine ──────────────────────────────────────────────────────────
 enum FwState { STATE_IDLE, STATE_CONFIGURED, STATE_RUNNING };
-enum Mode    { MODE_NONE = 0, MODE_SOLID, MODE_LINEAR, MODE_GRID, MODE_BEHAVIORAL, MODE_CUSTOM };
+enum Mode    { MODE_NONE = 0, MODE_SOLID, MODE_LINEAR, MODE_GRID, MODE_BEHAVIORAL, MODE_CUSTOM, MODE_ONECMD };
 
 // LED identity — index also used into ledVal[]
 enum LedId   { LED_RED = 0, LED_YELLOW, LED_GREEN, LED_BLUE, LED_CYAN, LED_NONE };
@@ -46,6 +46,11 @@ extern int   baselineLed1Val, baselineLed2Val, baselineLed3Val;
 extern int nStims;                             // rows in use [0, MAX_CUSTOM_STIMS]
 extern int stimReps;                           // blocked repetitions per row [1, 20]
 extern int stimTable[MAX_CUSTOM_STIMS][5];     // [row][LedId] intensities, R Y G B C
+
+// ── One command mode: STIM handoff from serialParser to runOneCmd() ──────────
+extern volatile bool stimPending;   // set by STIM, cleared when the trial starts
+extern volatile bool stimBusy;      // set by STIM, cleared after the ISI (DONE)
+extern volatile int  pendingStim[5];  // [LedId] intensities, R Y G B C
 
 // ── Behavioral knob-LED shuffle ──────────────────────────────────────────────
 extern bool knobShuffleEnabled;      // user-facing flag: randomize knob->LED mapping per trial
