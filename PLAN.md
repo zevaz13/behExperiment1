@@ -83,8 +83,8 @@ reference, presented in table order, each repeated `stimReps` times (blocked).
       Custom test, passes alone.
 - [x] Firmware compiles (Arduino IDE, user)
 - [x] Bare Teensy: `tests/test_p3m1_instructions.md` via serial monitor (user)
-- [ ] GUI against bare Teensy: Custom run progresses, frames show row values (user)
-- [ ] Full rig check with LEDs/hue (later, user)
+- [x] GUI against bare Teensy: Custom run progresses, frames show row values (user)
+- [x] Full rig check with LEDs (user, 2026-12-15); hue check pending (see below)
 
 ### P3-M2: DONE at end of run (Linear / Grid / Custom)
 
@@ -109,7 +109,11 @@ Solid/Behavioral never end on their own, so they never send it.
 - [x] Bare Teensy: `tests/test_p3m2_instructions.md` (user)
 - [x] GUI against bare Teensy: short Linear/Grid/Custom run ends with the green dot (user)
 
-### Next session: real-hardware checks (user)
-- [ ] P3-M1 Custom: run on the rig, confirm the five LEDs flicker against the reference; hue on/off
-- [ ] P3-M2 DONE: confirm on the rig (already confirmed on bare Teensy + GUI)
-- [ ] F1: Behavioral sequence differs across power-ups
+### Real-hardware checks (user, 2026-12-15) -- all passed
+- [x] Solid, Linear, Grid, Behavioral, Custom run on the rig; existing functions intact
+- [x] P3-M1 Custom: five LEDs flicker against the reference
+- [x] P3-M2 DONE: confirmed on the rig
+- [x] F1: Behavioral sequence differs across power-ups
+
+### Pending hardware checks (user, when the hue sensor is available)
+- [ ] P3-M1 Custom: run with hue on and off; hue values logged in frames
