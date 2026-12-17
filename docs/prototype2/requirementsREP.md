@@ -1,4 +1,6 @@
 # Requirements for Rapid Experimental Prototyping
+
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
 ## Deliverable 3 — Configurable Firmware (rapid experimental prototyping)
 
 **Output path:** `prototype2/Firmware/configurableFirmware/`

@@ -1,5 +1,7 @@
 # configurableFirmware (prototype3) - Firmware reference
 
+> Applies to **prototype 3**: firmware `prototype3/configurableFirmware/`, GUI `prototype3/GUI/configurableFirmware/`. Not the prototype 2 configurableFirmware.
+
 Firmware for the Teensy 4.0 stimulator PCB with five LED channels (Red, Yellow,
 Green, Blue, Cyan). Every experiment is configured at runtime over USB serial;
 nothing needs reflashing between experiments.
@@ -8,8 +10,8 @@ Sketch: `prototype3/configurableFirmware/configurableFirmware.ino`
 Build: Arduino IDE + Teensyduino, board Teensy 4.0.
 Libraries: `TeensyThreads`, `Bounce`, `Entropy`, `Adafruit_TCS34725` (`IntervalTimer` is part of the Teensy core).
 
-Related documents: `gui.md` (the PC application), `serial-control.md`
-(driving the Teensy from your own program).
+Related documents: `gui.md` (the PC application), `serial-control-<mode>.md`
+(one per mode: driving the Teensy from the command line or your own program).
 
 ---
 
@@ -87,14 +89,15 @@ host opens the port.
 ## 4. Commands (host -> Teensy)
 
 One command per line, terminated by `\n`. 38400 baud (USB serial; the baud
-value is nominal). Command words are accepted in upper or lower case (`START`,
-`start`); parameter names are case-sensitive (`trialLength`, not `triallength`).
+value is nominal). Command words are accepted in all upper or all lower case
+(`START`, `start`; not `Start`); parameter names are case-sensitive
+(`trialLength`, not `triallength`).
 
 | Command | Valid when | Reply |
 |---|---|---|
 | `MODE <SOLID\|LINEAR\|GRID\|BEHAVIORAL\|CUSTOM\|ONECMD>` | not running | `OK MODE X` / `ERR unknown mode: X` / `ERR busy` |
-| `SET p v[, p v ...]` | CONFIGURED | one `OK SET p` or `ERR unknown param: p v` per pair |
-| `GET` | always | every parameter as `key=value`, last line `mode=X` |
+| `SET p v[, p v ...]` | CONFIGURED (Solid: also RUNNING) | one `OK SET p` or `ERR unknown param: p v` per pair; `ERR no mode selected` in IDLE, `ERR busy` while running |
+| `GET` | always | every parameter as `key=value`, last line `mode=X`. In Custom also `nStims`, `stimReps`, `stim1`..`stim<nStims>` before `mode=` |
 | `GET p` | always | `p=value` |
 | `START` | CONFIGURED | `OK START` / `ERR no mode selected` / `ERR busy` / `ERR no stimuli` (Custom) / `ERR hue sensor not connected` |
 | `STOP` | always | `OK STOP` |
@@ -147,7 +150,8 @@ not parse as numbers become 0 (no error). LED names: `RED`, `YELLOW`, `GREEN`,
 
 LED-role rule: within one phase group (stimulus: LEDA/LEDB/bgStim1/bgStim2;
 reference: ref1-3; baseline: baselineLed1-3) the same LED cannot be assigned
-twice; such a `SET` is refused. The same LED may appear in different groups.
+twice; such a `SET` gets `ERR unknown param: <p v>` and the old value stays.
+The same LED may appear in different groups.
 
 ---
 
@@ -243,7 +247,7 @@ LEDs stay off, nothing is presented. Each `STIM R Y G B C`:
 A `STIM` during steps 1-3 gets `ERR busy` and is discarded. `STOP` ends the
 session at any point (mid-trial or mid-ISI) without `DONE`. No baselines, no
 countdown, never ends on its own. Built for interactive use and for external
-programs; see `serial-control.md`.
+programs; see `serial-control-onecommand.md`.
 
 ---
 
@@ -260,6 +264,20 @@ From the baseline review in `PLAN.md`:
 
 ## 9. Testing
 
-Manual checklists per milestone in `configurableFirmware/tests/`
-(`test_p3m3_instructions.md` covers ONECMD), run from the Arduino IDE Serial
-Monitor (38400 baud, Newline line ending).
+Manual checklists in `configurableFirmware/tests/`, run from the Arduino IDE
+Serial Monitor (38400 baud, Newline line ending). Most need only a bare Teensy.
+
+| File | Covers |
+|---|---|
+| `test_m1_instructions.md` | Shared infrastructure: MODE/SET/GET/START/STOP, state machine |
+| `test_m2_instructions.md` | Solid |
+| `test_m3_instructions.md` | Hue sensor (needs the sensor) |
+| `test_m4_instructions.md` | Linear |
+| `test_m5_instructions.md` | Grid |
+| `test_m6_instructions.md` | Behavioral |
+| `test_m16_instructions.md` | Behavioral knob shuffle |
+| `test_p3m1_instructions.md` | Custom |
+| `test_p3m2_instructions.md` | `DONE` at end of run |
+| `test_p3m3_instructions.md` | ONECMD |
+
+The full-rig checklist across all modes is `docs/prototype3/hardware-test-plan.md`.

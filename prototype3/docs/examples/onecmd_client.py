@@ -4,7 +4,7 @@ Usage (close the GUI / Serial Monitor first, only one program can own the port):
     uv run --with pyserial python onecmd_client.py            # auto-detect the Teensy
     uv run --with pyserial python onecmd_client.py COM5       # or name the port
 
-See prototype3/docs/serial-control.md for the protocol.
+See prototype3/docs/serial-control-onecommand.md for the protocol.
 """
 
 from __future__ import annotations

@@ -1,5 +1,7 @@
 # Status: Rapid Experimental Prototyping Tool (REP)
 
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
+
 Last updated: 2026-07-14
 
 ## What this is

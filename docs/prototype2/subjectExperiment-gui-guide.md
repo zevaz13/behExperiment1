@@ -1,5 +1,7 @@
 # subjectExperiment GUI — User Guide
 
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
+
 GUI for controlling the subjectExperiment firmware on the Teensy 4.0.
 Located at `prototype2/GUIsubjectExp/`.
 

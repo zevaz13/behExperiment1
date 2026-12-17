@@ -1,7 +1,9 @@
 # configurableFirmware GUI (prototype3) - User and developer guide
 
+> Applies to **prototype 3**: firmware `prototype3/configurableFirmware/`, GUI `prototype3/GUI/configurableFirmware/`. Not the prototype 2 configurableFirmware.
+
 PC application that configures and runs experiments on the Teensy running
-`configurableFirmware` (see `firmware.md`). Python, PySide6 + pyqtgraph +
+the prototype 3 firmware, `prototype3/configurableFirmware/` (see `firmware.md`). Python, PySide6 + pyqtgraph +
 pyserial, managed with `uv`.
 
 Location: `prototype3/GUI/configurableFirmware/`

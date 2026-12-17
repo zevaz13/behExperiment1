@@ -1,5 +1,13 @@
 # Custom mode design (prototype3)
 
+Status: implemented (P3-M1), hardware-verified on the rig 2026-12-15 except the
+hue run. Reference documentation: `prototype3/docs/firmware.md`, `gui.md`.
+Differences from this design:
+- The row limit is `MAX_CUSTOM_STIMS` (Grid already used `MAX_STIMS`).
+- `CustomSessionPage` subclasses `LinearSessionPage` through small hooks
+  (`_MODE`, `_experimental_trials()`, `_summary()`).
+- Runs that finish on their own end with `DONE` (added in P3-M2).
+
 ## Intent
 
 Add a fifth experiment mode, **Custom**, to the configurableFirmware (Teensy 4.0)

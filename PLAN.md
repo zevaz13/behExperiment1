@@ -8,7 +8,7 @@ The prototype2 plan (M1-M17) is archived in `docs/prototype2/PLAN-prototype2.md`
 Output paths:
 - Firmware: `prototype3/configurableFirmware/`
 - GUI: `prototype3/GUI/configurableFirmware/`
-- Docs: `docs/prototype3/` (to be created when needed)
+- Docs: `docs/prototype3/` (index, design records, test plan); reference docs in `prototype3/docs/`
 
 ### Testing convention
 - Firmware: manual test instruction files (`tests/test_mN_instructions.md`) run via Arduino IDE serial monitor
@@ -157,3 +157,18 @@ Settings applied once (freq, trialLength, ISI, ref1-3, hue), then single stimuli
 - [x] `prototype3/docs/gui.md`: flow, what the GUI sends per mode, screens and configurations, files
 - [x] `prototype3/docs/serial-control.md`: driving ONECMD from another program; `docs/examples/onecmd_client.py` (tested against a simulated Teensy)
 - [ ] Run `onecmd_client.py` against the real Teensy (user)
+
+### P3-D2: Documentation review (2026-12-17)
+- [x] `docs/prototype3/README.md`: index of all prototype3 docs + status
+- [x] `docs/prototype3/hardware-test-plan.md`: complete rig test, all modes, new items marked
+- [x] Design records: status + differences from the design
+- [x] `firmware.md`: case rule, SET/GET replies, duplicate-LED reply, list of test files
+- [x] Root `README.md`: prototype3 section
+- [ ] Run `hardware-test-plan.md` (user); move failures here
+
+### P3-D3: Serial control per mode (2026-12-17)
+- [x] `serial-control.md` renamed `serial-control-onecommand.md`; section 2 rewritten (behavior, phase and timing diagrams, step table)
+- [x] `serial-control-solid/linear/grid/behavioral/custom.md`: behavior, diagrams, example session table, settings, frames, notes
+- [x] `examples/solid|linear|grid|behavioral|custom_client.py` + shared `teensy_link.py` (tested against a simulated Teensy)
+- [ ] Walk through each example session in the Serial Monitor on the rig (user)
+- [ ] Run each example client against the real Teensy (user)

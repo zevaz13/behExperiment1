@@ -1,5 +1,7 @@
 # Plan
 
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
+
 ## Prototype 2 Rapid Experiment Prototyping Tool
 
 Design spec: `docs/superpowers/specs/2026-07-01-configurable-firmware-design.md`

@@ -1,5 +1,9 @@
 # One command mode design (prototype3)
 
+Status: implemented (P3-M3), tested on bare Teensy and rig 2026-12-15. The
+saving changes after that test are marked inline below. Reference
+documentation: `prototype3/docs/firmware.md`, `gui.md`, `serial-control-onecommand.md`.
+
 ## Intent
 
 Add a sixth mode, **One command** (`ONECMD`), to the configurableFirmware and its GUI.

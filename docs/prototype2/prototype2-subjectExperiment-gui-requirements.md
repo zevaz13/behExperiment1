@@ -1,5 +1,7 @@
 # subjectExperiment GUI requirements
 
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
+
 Requirements for `prototype2/GUI/subjectExperiment/`, the desktop GUI that
 controls `prototype2/Firmware/subjectExperiment/`. Modelled after
 `prototype/combined_gui/` (see `docs/prototype1/combined-gui-requirements.md`)

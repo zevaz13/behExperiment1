@@ -1,5 +1,7 @@
 # Driving the Teensy from another program (One command mode)
 
+> Applies to **prototype 3**: firmware `prototype3/configurableFirmware/`, GUI `prototype3/GUI/configurableFirmware/`. Not the prototype 2 configurableFirmware.
+
 The GUI is one client of a plain-text serial protocol. Any program that can
 open a serial port (Python, MATLAB, LabVIEW, C#, an online/closed-loop BCI
 pipeline) can drive the stimulator the same way. This document focuses on the
@@ -27,27 +29,77 @@ left a session running, start every session with `STOP`.
 
 ---
 
-## 2. The ONECMD session
+## 2. How One command mode works
+
+A One command session has three phases:
+
+1. **Setup (once).** Select the mode with `MODE ONECMD`, then send the session
+   settings with `SET`: flicker frequency, stimulus duration, ISI, reference
+   LEDs, hue. `MODE` resets every parameter to its default, so always send the
+   settings after it.
+2. **Arm.** `START` opens the session. Nothing is shown yet: the LEDs stay off,
+   and the Teensy starts streaming a data frame every 100 ms and waits.
+3. **Stimulus loop.** Each `STIM R Y G B C` plays one stimulus (one trial
+   followed by the ISI) and ends with `DONE`. After `DONE` you send the next
+   `STIM`. Repeat as many times as you like; the session never ends on its own.
+
+`STOP` ends the session at any point. To change settings, `STOP` and go
+through setup again.
 
 ```
-Host                                              Teensy
-STOP                                       ->     <- OK STOP
-MODE ONECMD                                ->     <- OK MODE ONECMD      (all params reset to defaults)
-SET freq 10                                ->     <- OK SET freq
-SET trialLength 2000                       ->     <- OK SET trialLength
-SET interTrialWait 1000                    ->     <- OK SET interTrialWait
-SET ref1Led BLUE                           ->     <- OK SET ref1Led
-SET ref1Int 780                            ->     <- OK SET ref1Int
-START                                      ->     <- OK START            (armed; frames start, LEDs off)
-                                                  <- FRAME@0@0@0@0@0@0@...   every 100 ms from here on
-STIM 1100 2000 600 0 1200                  ->     <- OK STIM
-                                                  <- FRAME@1@1100@2000@600@0@1200@...@1@...   (Trigger=1, 2000 ms)
-                                                  <- FRAME@1@0@0@0@0@0@...@0@...              (ISI, 1000 ms)
-                                                  <- DONE                (ready for the next STIM)
-STIM 1700 0 800 1000 1200                  ->     <- OK STIM
-...                                               <- DONE
-STOP                                       ->     <- OK STOP             (session over; frames stop)
+      SETUP                 ARM                   STIMULUS LOOP                   END
++-------------------+              +----------------------------------------+
+| MODE ONECMD       |    START     |  waiting --STIM--> trial --> ISI --+   |   STOP
+| SET freq ...      | -----------> |     ^                              |   | --------> idle
+| SET trialLength...|              |     +------------- DONE <----------+   |
+| SET ref1Led ...   |              |                                        |
++-------------------+              +----------------------------------------+
+   settings can change                 settings locked (SET -> ERR busy)
 ```
+
+### One stimulus in time
+
+`STIM 1100 2000 600 0 1200` with `freq 10`, `trialLength 2000`,
+`interTrialWait 1000`, reference Blue 780:
+
+```
+Host sends    STIM 1100 2000 600 0 1200
+Teensy says   OK STIM                                             DONE
+              |                                         |           |
+              |<------- trialLength (2000 ms) --------->|<- ISI --->|
+              |                                         | (1000 ms) |
+LEDs   off    |stim|ref |stim|ref | ... |stim|ref |     |  all off  |  off, waiting
+              |<-->|<-->|  each phase 50 ms (freq 10)   |           |
+Trigger LOW   |================ HIGH ===================| LOW       |  LOW
+TrialNumber 0 | 1                                                   | 1 until next STIM
+Next STIM     |<------------- rejected: ERR busy ------------------>| accepted
+```
+
+- **stim** phase: the five LEDs at the `STIM` values (R 1100, Y 2000, G 600, B 0, C 1200).
+- **ref** phase: only the reference LEDs (Blue 780).
+- A `STIM` sent before `DONE` is rejected with `ERR busy`; the running
+  stimulus is not affected.
+
+### Example session, step by step
+
+| # | Host sends | Teensy replies | What happens on the Teensy |
+|---|---|---|---|
+| 1 | `STOP` | `OK STOP` | Ends anything a previous program left running; LEDs off, mode cleared |
+| 2 | `MODE ONECMD` | `OK MODE ONECMD` | Selects One command; every parameter back to its default |
+| 3 | `SET freq 10` | `OK SET freq` | Flicker at 10 Hz: stimulus and reference phases alternate every 50 ms |
+| 4 | `SET trialLength 2000` | `OK SET trialLength` | Each stimulus flickers for 2000 ms |
+| 5 | `SET interTrialWait 1000` | `OK SET interTrialWait` | After each stimulus: 1000 ms with LEDs off before `DONE` |
+| 6 | `SET ref1Led BLUE` | `OK SET ref1Led` | Blue is lit during the reference phase |
+| 7 | `SET ref1Int 780` | `OK SET ref1Int` | at intensity 780 |
+| 8 | `START` | `OK START` | Session armed: frames every 100 ms (TrialNumber 0), LEDs off, waiting for `STIM` |
+| 9 | `STIM 1100 2000 600 0 1200` | `OK STIM` | Trial 1: trigger HIGH, the five LEDs flicker against Blue 780 for 2000 ms |
+| 10 | (nothing) | `DONE` | Trigger LOW, LEDs off for 1000 ms, then `DONE`: ready for the next `STIM` |
+| 11 | `STIM 1700 0 800 1000 1200` | `OK STIM` | Trial 2, same sequence |
+| 12 | (nothing) | `DONE` | Ready again; repeat 9-10 as needed |
+| 13 | `STOP` | `OK STOP` | Session over: LEDs off, trigger LOW, frames stop, mode cleared |
+
+Frames (`FRAME@...`) arrive every 100 ms from step 8 to step 13, mixed in
+with the replies; section 3 describes them.
 
 ### Settings
 
@@ -206,14 +258,15 @@ Timing notes:
 
 ## 5. Other modes from a program
 
-All modes use the same `MODE` / `SET` / `START` / `STOP` sequence (see
-`firmware.md` for their parameters):
+All modes use the same `MODE` / `SET` / `START` / `STOP` sequence. Each has its
+own document in the same format:
 
-- **Linear, Grid, Custom**: send the settings, `START`, collect frames, wait
-  for `DONE` (whole run finished). Custom's stimulus table goes in as
-  `SET nStims 2, stim1 1100 2000 600 0 1200, stim2 1700 0 800 1000 1200`.
-- **Solid**: `START`, then `SET REDLED 2000` etc. at any time to change the
-  LEDs live; `STOP` to end.
-- **Behavioral**: `START`; `PRESS` acts like the participant's button.
+| Mode | Document | In short |
+|---|---|---|
+| Solid | `serial-control-solid.md` | Steady LEDs, changed live with `SET`; until `STOP` |
+| Linear | `serial-control-linear.md` | One LED swept in steps; ends with `DONE` |
+| Grid | `serial-control-grid.md` | Two LEDs over a steps x steps grid; ends with `DONE` |
+| Behavioral | `serial-control-behavioral.md` | Participant knobs + button (or `PRESS`); until `STOP` |
+| Custom | `serial-control-custom.md` | A table of five-LED stimuli; ends with `DONE` |
 
 Only ONECMD lets the program choose each stimulus as it goes.

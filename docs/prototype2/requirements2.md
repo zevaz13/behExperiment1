@@ -1,5 +1,7 @@
 # Prototype 2 Requirements
 
+> Applies to **prototype 2** only (`prototype2/`). The current version is prototype 3: see `docs/prototype3/README.md`.
+
 ## Context
 
 Prototype 2 targets a revised PCB. The key difference from prototype 1 is that the new board
