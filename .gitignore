@@ -24,3 +24,9 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local working notes (kept on disk, not in the repository)
+CLAUDE.md
+PLAN.md
+docs/prototype2/PLAN-prototype2.md
+randomKnobsplan.md
