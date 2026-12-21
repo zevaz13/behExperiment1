@@ -118,7 +118,7 @@ prototype2/
   GUIsubjectExp/                 prototype 2 subjectExperiment GUI (reference)
 prototype/                       prototype 1 firmware and GUIs (reference)
 docs/prototype3/                 prototype 3 index, design records, hardware test plan
-docs/prototype2/                 prototype 2 requirements, plan, status
+docs/prototype2/                 prototype 2 plan and GUI guide
 docs/prototype1/                 prototype 1 docs
 PLAN.md                          current milestones and checklists (prototype 3)
 summary2.md                      prototype 2 session log
@@ -129,7 +129,7 @@ CLAUDE.md                        project goals and coding standards
 
 | Deliverable | Status |
 |---|---|
-| Prototype 3 configurableFirmware + GUI | Six modes working on the rig; complete hardware test pending (see `PLAN.md`) |
+| Prototype 3 configurableFirmware + GUI | Six modes working on the rig; hue sensor checks pending (see `PLAN.md`) |
 | Prototype 2 configurableFirmware + GUI | Complete, hardware-verified; frozen |
 | Prototype 2 subjectExperiment firmware + GUI | Complete, hardware-verified; frozen |
 | Prototype 1 | Complete; reference |
