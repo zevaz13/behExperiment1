@@ -92,8 +92,8 @@ developed further; its configurableFirmware is superseded by prototype 3.
 - **configurableFirmware**, prototype 2 version
   (`prototype2/Firmware/configurableFirmware/`, GUI
   `prototype2/GUI/configurableFirmware/`): the first runtime-configurable
-  firmware, four modes (Solid, Linear, Grid, Behavioral). Reference:
-  `docs/prototype2/statusREP.md`; plan: `docs/prototype2/PLAN-prototype2.md`.
+  firmware, four modes (Solid, Linear, Grid, Behavioral). Plan:
+  `docs/prototype2/PLAN-prototype2.md`.
 
 Both are hardware-verified. To run a prototype 2 GUI, `uv run python main.py`
 in its folder (the environment is created on first run).

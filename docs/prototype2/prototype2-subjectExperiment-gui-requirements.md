@@ -4,7 +4,7 @@
 
 Requirements for `prototype2/GUI/subjectExperiment/`, the desktop GUI that
 controls `prototype2/Firmware/subjectExperiment/`. Modelled after
-`prototype/combined_gui/` (see `docs/prototype1/combined-gui-requirements.md`)
+`prototype/combined_gui/`
 with a revised serial protocol, two color modes, and an updated data model.
 
 ---

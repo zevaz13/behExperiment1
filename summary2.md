@@ -275,7 +275,7 @@ The order-flip convention (order 2 flips Y, 3 flips X, 4 flips both) already mat
 
 **Session:** 2026-07-01
 **Output:** `prototype2/Firmware/configurableFirmware/` (firmware, M1-M6) and `prototype2/GUI/configurableFirmware/` (GUI, M7-M12)
-**Status:** All 12 milestones done. Firmware hardware-verified on Teensy 4.0 across all 4 sub-modes. GUI hardware-tested through several fix rounds; full command/protocol/architecture reference lives in `docs/prototype2/statusREP.md`, milestone-by-milestone checklists and issue write-ups in `PLAN.md` — this section is a narrative pointer, not a duplicate.
+**Status:** All 12 milestones done. Firmware hardware-verified on Teensy 4.0 across all 4 sub-modes. GUI hardware-tested through several fix rounds; milestone-by-milestone checklists and issue write-ups in `PLAN.md` — this section is a narrative pointer, not a duplicate.
 
 Where subjectExperiment (above) hardcoded two fixed color pairs and two fixed modes, this deliverable makes every LED role (primary/secondary sweep, background x2, reference x3, baseline x3) independently assignable at runtime via a `MODE`/`SET`/`GET`/`START`/`STOP`/`PRESS` serial protocol, across four sub-modes: **Solid** (manual sliders), **Linear** (single-LED step sweep), **Grid** (two-LED step x step sweep), **Behavioral** (knob-driven, open-ended). Optional TCS34725 hue sensor support in Solid/Linear/Grid (not Behavioral).
 
