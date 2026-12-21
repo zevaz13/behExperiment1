@@ -54,6 +54,13 @@ volatile bool guiPressRequest = false;
 IntervalTimer timerFlicker;
 IntervalTimer timerSerial;
 
+// Every trial and inter-trial wait goes through here, so STOP (which clears
+// started) ends a run at once instead of after the current wait (issue F3).
+void waitWhileStarted(unsigned long ms) {
+    unsigned long t0 = millis();
+    while (millis() - t0 < ms && started) {}
+}
+
 void updateHalfPeriod() {
     halfPeriod = 1000000UL / (2 * (unsigned long)freq);
 }

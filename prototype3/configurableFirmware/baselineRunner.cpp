@@ -16,13 +16,12 @@ void runBaselines(int count, int startCount) {
         trigFlag = 1;
         digitalWrite(PIN_TRIGGER, HIGH);
 
-        unsigned long t0 = millis();
-        while (millis() - t0 < trialLength && started) {}
+        waitWhileStarted(trialLength);
 
         allLedsOff();
         trigFlag = 0;
         digitalWrite(PIN_TRIGGER, LOW);
 
-        delay(interTrialWait);
+        waitWhileStarted(interTrialWait);
     }
 }

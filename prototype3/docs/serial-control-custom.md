@@ -133,8 +133,7 @@ Example, trial 3 (row 2): `FRAME@3@1700@0@800@1000@1200@-99@-99@-99@-99@-99@NONE
 ## 4. Notes
 
 - `GET stim2` returns a single row: `stim2=1700 0 800 1000 1200`.
-- After `STOP` during an ISI, wait at least `interTrialWait` before the next
-  `MODE`/`START` (known issue F3).
+- `STOP` takes effect at once, also during an ISI.
 - After `DONE` or `STOP` the mode is cleared, and the next `MODE` empties the
   table: every run needs `MODE` and all its `SET`s, including the rows, again.
 

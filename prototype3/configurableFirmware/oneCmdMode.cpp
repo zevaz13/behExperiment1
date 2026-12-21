@@ -6,12 +6,6 @@
 #include "timerManager.h"
 #include "customMode.h"
 
-// Waits until ms have passed or STOP clears started.
-static void waitWhileStarted(unsigned long ms) {
-    unsigned long t0 = millis();
-    while (millis() - t0 < ms && started) {}
-}
-
 // Armed session: each STIM (set by serialParser) plays one trial against the
 // reference, then the ISI, then prints DONE. Returns only on STOP.
 void runOneCmd() {

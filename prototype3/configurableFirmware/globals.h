@@ -77,6 +77,7 @@ extern IntervalTimer timerSerial;
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 void updateHalfPeriod();
+void waitWhileStarted(unsigned long ms);  // wait ms, return early on STOP
 void applyDefaults();
 int  ledPin(LedId id);
 const char* ledIdStr(LedId id);

@@ -122,8 +122,7 @@ Example, trial 5 above: `FRAME@5@1000@0@500@0@0@-99@-99@-99@-99@-99@RED@GREEN@0@
 
 - The frames give each trial's (LEDA, LEDB) point directly; you do not need to
   recompute the path.
-- After `STOP` during an ISI, wait at least `interTrialWait` before the next
-  `MODE`/`START` (known issue F3).
+- `STOP` takes effect at once, also during an ISI.
 - After `DONE` or `STOP` the mode is cleared: the next run needs `MODE` and all
   its `SET`s again.
 

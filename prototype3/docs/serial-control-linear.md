@@ -132,9 +132,7 @@ Example, trial 2: `FRAME@2@1500@0@0@0@0@-99@-99@-99@-99@-99@RED@NONE@0@1@NONE@NO
 
 - To know where the run is, follow `TrialNumber` and `Trigger` in the frames;
   wait for `DONE` for the end.
-- After `STOP` during an ISI, wait at least `interTrialWait` before the next
-  `MODE`/`START`: the old run only notices the stop when its ISI ends (known
-  issue F3).
+- `STOP` takes effect at once, also during an ISI.
 - After `DONE` or `STOP` the mode is cleared: the next run needs `MODE` and all
   its `SET`s again.
 

@@ -10,7 +10,8 @@ Sketch: `prototype3/configurableFirmware/configurableFirmware.ino`
 Build: Arduino IDE + Teensyduino, board Teensy 4.0.
 Libraries: `TeensyThreads`, `Bounce`, `Entropy`, `Adafruit_TCS34725` (`IntervalTimer` is part of the Teensy core).
 
-Related documents: `gui.md` (the PC application), `serial-control-<mode>.md`
+Related documents: `state-machine.md` (states, inputs, outputs and transitions in detail),
+`gui.md` (the PC application), `serial-control-<mode>.md`
 (one per mode: driving the Teensy from the command line or your own program).
 
 ---
@@ -83,6 +84,8 @@ host opens the port.
 - `STOP` always returns to IDLE and clears the mode. The next run needs
   `MODE` again (and therefore all its `SET`s again).
 - A run that finishes by itself also returns to IDLE with no mode.
+
+Full description, including each mode's run-level states: `state-machine.md`.
 
 ---
 
@@ -254,28 +257,27 @@ programs; see `serial-control-onecommand.md`.
 ## 8. Known limitations
 
 - F2: frame lines and replies can rarely interleave mid-line.
-- F3: in Linear/Grid/Custom, `STOP` is not seen during the ISI (`delay()`);
-  sending a new `MODE`/`START` inside that window can be disturbed. ONECMD's
-  waits do check `STOP`.
 - F4: `trialLength`/`interTrialWait` are not range-checked; a negative value
   becomes a very long wait.
 
 ## 9. Testing
 
 Manual checklists in `configurableFirmware/tests/`, run from the Arduino IDE
-Serial Monitor (38400 baud, Newline line ending). Most need only a bare Teensy.
+Serial Monitor (38400 baud, Newline line ending). They are numbered to be run in
+order: each one builds on the previous, from the bare protocol to the modes that
+need extra hardware.
 
-| File | Covers |
-|---|---|
-| `test_m1_instructions.md` | Shared infrastructure: MODE/SET/GET/START/STOP, state machine |
-| `test_m2_instructions.md` | Solid |
-| `test_m3_instructions.md` | Hue sensor (needs the sensor) |
-| `test_m4_instructions.md` | Linear |
-| `test_m5_instructions.md` | Grid |
-| `test_m6_instructions.md` | Behavioral |
-| `test_m16_instructions.md` | Behavioral knob shuffle |
-| `test_p3m1_instructions.md` | Custom |
-| `test_p3m2_instructions.md` | `DONE` at end of run |
-| `test_p3m3_instructions.md` | ONECMD |
+| File | Covers | Needs |
+|---|---|---|
+| `01_basics_commands_states_frames.md` | MODE/SET/GET/START/STOP, the three states, the FRAME line | bare Teensy |
+| `02_solid_static_leds_and_press.md` | Solid: static LEDs, `SET` while running, `PRESS` | bare Teensy (button optional) |
+| `03_linear_one_led_sweep_baselines.md` | Linear: sweep, flicker, background, baselines, LED rules | bare Teensy |
+| `04_grid_two_led_sweep.md` | Grid: two-LED sweep, `order` | bare Teensy |
+| `05_custom_stimulus_table.md` | Custom: stimulus table, repetitions | bare Teensy |
+| `06_run_end_done_vs_stop.md` | `DONE` at the end of a run vs `STOP` | bare Teensy |
+| `07_onecmd_one_stimulus_per_command.md` | ONECMD: arm, `STIM`, per-trial `DONE` | bare Teensy |
+| `08_behavioral_knobs_and_button.md` | Behavioral: knobs, button, press frame | knobs, button |
+| `09_behavioral_knob_shuffle.md` | Behavioral knob shuffle | knobs, button |
+| `10_hue_sensor.md` | Hue sensor in every mode that supports it | hue sensor |
 
 The full-rig checklist across all modes is `docs/prototype3/hardware-test-plan.md`.

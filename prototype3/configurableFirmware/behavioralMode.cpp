@@ -108,7 +108,7 @@ void runBehavioral() {
                 serialFrameOutput();
                 allLedsOff();
 
-                delay(interTrialWait);
+                waitWhileStarted(interTrialWait);
 
                 int marginA = (maxA - minA) / 5;
                 int marginB = (maxB - minB) / 5;

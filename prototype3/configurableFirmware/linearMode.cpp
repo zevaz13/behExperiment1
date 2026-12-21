@@ -58,15 +58,14 @@ void runLinear() {
         digitalWrite(PIN_TRIGGER, HIGH);
         startFlicker(linearFlickerISR, halfPeriod);
 
-        unsigned long t0 = millis();
-        while (millis() - t0 < trialLength && started) {}
+        waitWhileStarted(trialLength);
 
         stopFlicker();
         trigFlag = 0;
         digitalWrite(PIN_TRIGGER, LOW);
         allLedsOff();
 
-        delay(interTrialWait);
+        waitWhileStarted(interTrialWait);
     }
 
     if (started) runBaselines(nBaselinesEnd, 1001 + nBaselinesStart);
