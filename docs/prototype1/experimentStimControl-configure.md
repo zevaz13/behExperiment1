@@ -76,6 +76,6 @@ different field meanings:
 - Grid: `TriggerCue@StimNumber@Amber@Red@Green@Phase` (`TriggerCue` is the
   real trigger pin state; `Phase` 0=baseline, 1=stimulus, 2=intertrial).
 
-See `docs/configure.md` and `docs/grid-configure.md` for the full per-task
+See `docs/prototype1/configure.md` and `docs/prototype1/grid-configure.md` for the full per-task
 procedure narrative; only the command names differ here (`BEHAVIORAL`-
 prefixed instead of bare).

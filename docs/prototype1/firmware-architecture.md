@@ -2,19 +2,17 @@
 
 Location: `prototype/firmware/knobsBehavioral/`. Target: Teensy 4.0, built with
 the Arduino IDE + Teensyduino. For the serial command reference and the
-experimental procedure, see `docs/configure.md`. This document covers the
+experimental procedure, see `docs/prototype1/configure.md`. This document covers the
 internal module structure instead.
 
 ## Why this exists
 
-The original firmware (`startingPoint/knobsExperimentTeensy/knobsExperimentTeensy.ino`)
+The original firmware (`knobsExperimentTeensy.ino`, not in this repository)
 was a single ~512-line `.ino` implementing seven experiment "modes" behind a
 numeric `mode` variable, of which only one (`mode == 2`, the knobs/variable-
 resistor behavioral task) was actually finished — the rest were `Serial.println("boing")`
 stubs. `knobsBehavioral` is a from-scratch rewrite of that one working mode,
-split into focused modules, with the unfinished modes dropped entirely (see
-`docs/configure.md`'s sibling `PLAN.md` for the full history of why each
-change was made).
+split into focused modules, with the unfinished modes dropped entirely.
 
 ## Required libraries
 
@@ -309,6 +307,4 @@ Everything described above has been flashed to real Teensy 4.0 + PCB
 hardware and confirmed working: the single-timer flicker fix, `SET`/`MODE`/
 `GET`, the 100 ms telemetry stream, min/max red/green clamping, the
 deadband, the randomized walk jump, and the full Searching/Acknowledging/
-OnBreak auto-continue pacing. See `PLAN.md` for the current status of each
-milestone, and the GUI/firmware integration milestones that haven't started
-yet.
+OnBreak auto-continue pacing.

@@ -251,3 +251,12 @@ Tests (WSL/Linux), run a subset in one process; the full suite is slow:
 cd prototype3/GUI/configurableFirmware
 UV_PROJECT_ENVIRONMENT=.venv-linux uv run python -u -c "import os, test_offscreen as t; [f() for f in t.ONECMD_TESTS]; os._exit(0)"
 ```
+
+## 7. Known limitations
+
+- G1: Behavioral still carries the "0/0 press frame" workaround (redundant since the
+  firmware forces a press frame); a genuine press at 0/0 is misreported.
+- G2: the default save location is relative (the folder the GUI was started from).
+- G3: a full `test_offscreen.py` run segfaults at Qt teardown; one grid figure test fails.
+- G4: some strings still say "prototype 2" (pyproject description, protocol docstring).
+- G5: offscreen tests are timing-sensitive when run together (windows are never closed).

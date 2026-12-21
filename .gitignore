@@ -29,3 +29,7 @@ Thumbs.db
 CLAUDE.md
 PLAN.md
 docs/prototype2/PLAN-prototype2.md
+
+# Design documents (kept locally, not committed)
+docs/prototype3/*-design.md
+docs/superpowers/

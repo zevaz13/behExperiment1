@@ -41,7 +41,7 @@ default `HC`). This is shown during the run for reference but not saved.
   from the firmware's current values. `order` (1-4) is the grid start corner.
 
 Click **Continue** to send the corresponding `MODE`/`SET` commands and go to
-the session screen. See `docs/grid-configure.md` for what each setting does.
+the session screen. See `docs/prototype1/grid-configure.md` for what each setting does.
 
 ## 4. Running
 

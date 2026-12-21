@@ -202,7 +202,7 @@ carrying `Press=1` and the pressed intensities, before turning the LEDs off.
 - Fields 1-11 and 14-15 are integers; 12, 13, 16, 17 are strings.
 - Discard lines that do not match: frames and replies come from different
   contexts on the Teensy and can, rarely, be cut into each other mid-line
-  (known issue F2 in `PLAN.md`).
+  (known issue F2, section 8).
 
 ---
 
@@ -252,8 +252,6 @@ programs; see `serial-control-onecommand.md`.
 ---
 
 ## 8. Known limitations
-
-From the baseline review in `PLAN.md`:
 
 - F2: frame lines and replies can rarely interleave mid-line.
 - F3: in Linear/Grid/Custom, `STOP` is not seen during the ISI (`delay()`);

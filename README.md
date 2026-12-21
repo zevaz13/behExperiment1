@@ -92,8 +92,7 @@ developed further; its configurableFirmware is superseded by prototype 3.
 - **configurableFirmware**, prototype 2 version
   (`prototype2/Firmware/configurableFirmware/`, GUI
   `prototype2/GUI/configurableFirmware/`): the first runtime-configurable
-  firmware, four modes (Solid, Linear, Grid, Behavioral). Plan:
-  `docs/prototype2/PLAN-prototype2.md`.
+  firmware, four modes (Solid, Linear, Grid, Behavioral).
 
 Both are hardware-verified. To run a prototype 2 GUI, `uv run python main.py`
 in its folder (the environment is created on first run).
@@ -117,19 +116,16 @@ prototype2/
   Firmware/subjectExperiment/    prototype 2 subjectExperiment firmware (reference)
   GUIsubjectExp/                 prototype 2 subjectExperiment GUI (reference)
 prototype/                       prototype 1 firmware and GUIs (reference)
-docs/prototype3/                 prototype 3 index, design records, hardware test plan
-docs/prototype2/                 prototype 2 plan and GUI guide
+docs/prototype3/                 prototype 3 index and hardware test plan
+docs/prototype2/                 prototype 2 subjectExperiment GUI guide
 docs/prototype1/                 prototype 1 docs
-PLAN.md                          current milestones and checklists (prototype 3)
-summary2.md                      prototype 2 session log
-CLAUDE.md                        project goals and coding standards
 ```
 
 ## Status
 
 | Deliverable | Status |
 |---|---|
-| Prototype 3 configurableFirmware + GUI | Six modes working on the rig; hue sensor checks pending (see `PLAN.md`) |
+| Prototype 3 configurableFirmware + GUI | Six modes working on the rig; hue sensor checks pending (see `docs/prototype3/hardware-test-plan.md`) |
 | Prototype 2 configurableFirmware + GUI | Complete, hardware-verified; frozen |
 | Prototype 2 subjectExperiment firmware + GUI | Complete, hardware-verified; frozen |
 | Prototype 1 | Complete; reference |

@@ -5,8 +5,7 @@
 One pass over every mode on the rig (PCB, five LEDs, button, knobs, hue
 sensor), driven from the GUI on native Windows. Bare-Teensy protocol checks
 are in `prototype3/configurableFirmware/tests/`; this list is about the
-whole system. Tick items, note anything odd next to them, then copy failures
-into `PLAN.md`.
+whole system. Tick items and note anything odd next to them.
 
 Run on the rig 2026-12-21 (user): everything passed, including the
 external-control example clients. Only the hue sensor items are still pending.

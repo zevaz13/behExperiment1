@@ -50,7 +50,7 @@ Once connected, choose:
   fixed suggestions.
 
 Click **Continue** to send the corresponding `MODE`/`SET` commands and move
-to the session screen. See `docs/configure.md` for what each setting does
+to the session screen. See `docs/prototype1/configure.md` for what each setting does
 and how it affects the experiment.
 
 ## 4. Running a session
@@ -71,7 +71,7 @@ and how it affects the experiment.
   under the table (updated on every press).
 - **Stop** — ends the session (sends `STOP`). The firmware also lets a
   session run indefinitely through any number of button presses without a
-  new Start; see `docs/configure.md`'s pacing section.
+  new Start; see `docs/prototype1/configure.md`'s pacing section.
 - **Save Results...** — optional manual export: writes the current table to a
   `.txt` file of your choosing (same `Trial Red Green` format as the
   auto-saved session file). The auto-save already keeps the session file up
